@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DoTick - To-Do</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="14" fill="currentColor" opacity="0.15"/>
+            <path d="M8 14l4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="app-name">DoTick</h1>
+      </div>
+
+      <nav class="filters" aria-label="Task filters">
+        <button type="button" class="filter-btn active" data-filter="all">
+          <span class="filter-icon icon-list"></span>
+          <span>All Tasks</span>
+          <span class="filter-count" id="count-all">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="today">
+          <span class="filter-icon icon-sun"></span>
+          <span>Today</span>
+          <span class="filter-count" id="count-today">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="upcoming">
+          <span class="filter-icon icon-calendar"></span>
+          <span>Upcoming</span>
+          <span class="filter-count" id="count-upcoming">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="todo">
+          <span class="filter-icon icon-circle"></span>
+          <span>To Do</span>
+          <span class="filter-count" id="count-todo">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="done">
+          <span class="filter-icon icon-check"></span>
+          <span>Done</span>
+          <span class="filter-count" id="count-done">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <h2>Categories</h2>
+          <button type="button" class="btn-icon" id="btn-add-category" title="Add category" aria-label="Add category">+</button>
+        </div>
+        <ul class="category-list" id="category-list" role="list"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true">
+          <span class="toggle-icon icon-volume" id="sound-icon"></span>
+          <span id="sound-label">Sound on</span>
+        </button>
+        <button type="button" class="notif-toggle" id="notif-toggle" aria-pressed="true">
+          <span class="toggle-icon icon-bell"></span>
+          <span id="notif-label">Notifications on</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    <div class="workspace">
+      <main class="main">
+        <header class="main-header">
+          <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu">
+            <span class="icon-menu"></span>
+          </button>
+          <h2 class="page-title" id="page-title">All Tasks</h2>
+          <button type="button" class="btn-primary" id="btn-add-task">
+            <span>+</span> Add Task
+          </button>
+        </header>
+
+        <div class="quick-add" id="quick-add">
+          <input
+            type="text"
+            id="quick-add-input"
+            placeholder="Add a task and press Enter..."
+            autocomplete="off"
+            aria-label="Quick add task"
+          />
+          <button type="button" class="btn-primary btn-sm" id="quick-add-btn">Add</button>
+        </div>
+
+        <div class="task-list" id="task-list" role="list"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true"></div>
+          <h3>No tasks here</h3>
+          <p id="empty-message">Add your first task to get started.</p>
+          <button type="button" class="btn-primary" id="empty-add-btn">Add Task</button>
+        </div>
+      </main>
+
+      <aside class="detail-panel" id="detail-panel" aria-label="Task details and overview">
+        <div class="detail-content" id="detail-content"></div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog class="modal" id="task-modal" aria-labelledby="modal-title">
+    <form id="task-form" class="modal-content">
+      <header class="modal-header">
+        <h3 id="modal-title">Add Task</h3>
+        <button type="button" class="btn-close" id="modal-close" aria-label="Close">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="task-title">Title <span class="required">*</span></label>
+          <input type="text" id="task-title" required maxlength="200" placeholder="What needs to be done?">
+        </div>
+        <div class="form-group">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" rows="3" placeholder="Add details (optional)"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="task-category">Category</label>
+          <select id="task-category"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-due-date">Due Date</label>
+            <input type="date" id="task-due-date">
+          </div>
+          <div class="form-group">
+            <label for="task-due-time">Due Time</label>
+            <input type="time" id="task-due-time">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-reminder-date">Reminder Date</label>
+            <input type="date" id="task-reminder-date">
+          </div>
+          <div class="form-group">
+            <label for="task-reminder-time">Reminder Time</label>
+            <input type="time" id="task-reminder-time">
+          </div>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn-primary">Save Task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="category-modal" aria-labelledby="category-modal-title">
+    <form id="category-form" class="modal-content">
+      <header class="modal-header">
+        <h3 id="category-modal-title">Add Category</h3>
+        <button type="button" class="btn-close" id="category-modal-close" aria-label="Close">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="category-name">Name</label>
+          <input type="text" id="category-name" required maxlength="50" placeholder="Category name">
+        </div>
+        <div class="form-group">
+          <label>Color</label>
+          <div class="color-picker" id="color-picker"></div>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" id="category-cancel">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="delete-modal">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h3>Delete Task?</h3>
+        <button type="button" class="btn-close" id="delete-close" aria-label="Close">&times;</button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-confirm-text">Are you sure you want to delete this task? This action cannot be undone.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" id="delete-cancel">Cancel</button>
+        <button type="button" class="btn-danger" id="delete-confirm">Yes, delete</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="delete-category-modal">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h3>Delete Category?</h3>
+        <button type="button" class="btn-close" id="delete-cat-close" aria-label="Close">&times;</button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-confirm-text" id="delete-cat-message">Are you sure you want to delete this category? Tasks will be moved to Personal.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" id="delete-cat-cancel">Cancel</button>
+        <button type="button" class="btn-danger" id="delete-cat-confirm">Delete</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
